@@ -20726,236 +20726,483 @@
 #     )
 #
 #     return len(hits)
-
-import json
-import os
-from pathlib import Path
-from typing import Dict, List, Union
-
-import pandas as pd  # type: ignore
-import requests
-
-URL: str = "https://bites-data.s3.us-east-2.amazonaws.com/MonthlySales.csv"
-STATS: List[str] = ["sum", "mean", "max"]
-TMP: Path = Path(os.getenv("TMP", "/tmp")) / "MonthlySales.csv"
-
-
-def get_data(url: str) -> Dict[str, str]:
-    """Get data from Github
-
-    Args:
-        url (str): The URL where the data is located.
-
-    Returns:
-        Dict[str, str]: The dictionary extracted from the data
-    """
-    if TMP.exists():
-        data = json.loads(TMP.read_text())
-    else:
-        response = requests.get(url)
-        response.raise_for_status()
-        data = json.loads(response.text)
-        with TMP.open("w") as tmp:
-            json.dump(data, tmp)
-    return data
-
-
-def process_data(url: str) -> pd.DataFrame:
-    """Process the data from the Github API
-
-    Args:
-        url (str): The URL where the data is located.
-
-    Returns:
-        pd.DataFrame: Pandas DataFrame generated from the processed data
-    """
-    #url = URL
-    data = get_data(url)
-    csv_html = data['download_url']
-    df = pd.read_csv(csv_html)
-
-    def get_year(string):
-        return int(string.split('-')[0])
-    def get_month(string):
-        return int(string.split('-')[1])
-
-
-    df['year']= df['month'].apply(get_year)
-    df['only_month'] = df['month'].apply(get_month)
-    return df
-
-
-def summary_report(df: pd.DataFrame, stats: Union[List[str], None] = STATS) -> None:
-    """Summary report generated from the DataFrame and list of stats
-
-    Will aggregate statistics for sum, mean, and max by default.
-
-    Args:
-        df (pd.DataFrame): Pandas DataFrame of the Github API data
-        stats (List[str], optional): List of summaries to aggregate. Defaults to STATS.
-
-    Returns:
-        None (prints to standard output)
-
-        Example:
-                    sum          mean        max
-        year
-        2013  484247.51  40353.959167   81777.35
-        2014  470532.51  39211.042500   75972.56
-        2015  608473.83  50706.152500   97237.42
-        2016  733947.03  61162.252500  118447.83
-    """
-    result = df.groupby('year')['sales'].agg(stats)
-    print(result)
-
-def yearly_report(df: pd.DataFrame, year: int) -> None:
-    """Generate a sales report for the given year
-
-    Args:
-        df (pd.DataFrame): Pandas DataFrame of the Github API data
-        year (int): The year to generate the report for
-
-    Raises:
-        ValueError: Error raised if the year requested is not in the data.
-        Should be in the form of "The year YEAR is not included in the report!"
-
-    Returns:
-        None (prints to standard output)
-
-        Example:
-        2013
-                  sales
-        month
-        1      14236.90
-        2       4519.89
-        3      55691.01
-        4      28295.35
-        5      23648.29
-        6      34595.13
-        7      33946.39
-        8      27909.47
-        9      81777.35
-        10     31453.39
-        11     78628.72
-        12     69545.62
-    """
-    if year not in [2013,2014,2015,2016]:
-        raise ValueError(f"The year {year} is not included in the report!")
-
-    result=df[df['year']==year].groupby('only_month')['sales'].sum()
-    result.rename('month')
-    print(" ")
-    print(year)
-    print("Sales")
-    print(result)
-
-#uncomment the following for viewing/testing the reports/code
+#
+# import json
+# import os
+# from pathlib import Path
+# from typing import Dict, List, Union
+#
+# import pandas as pd  # type: ignore
+# import requests
+#
+# URL: str = "https://bites-data.s3.us-east-2.amazonaws.com/MonthlySales.csv"
+# STATS: List[str] = ["sum", "mean", "max"]
+# TMP: Path = Path(os.getenv("TMP", "/tmp")) / "MonthlySales.csv"
+#
+#
+# def get_data(url: str) -> Dict[str, str]:
+#     """Get data from Github
+#
+#     Args:
+#         url (str): The URL where the data is located.
+#
+#     Returns:
+#         Dict[str, str]: The dictionary extracted from the data
+#     """
+#     if TMP.exists():
+#         data = json.loads(TMP.read_text())
+#     else:
+#         response = requests.get(url)
+#         response.raise_for_status()
+#         data = json.loads(response.text)
+#         with TMP.open("w") as tmp:
+#             json.dump(data, tmp)
+#     return data
+#
+#
+# def process_data(url: str) -> pd.DataFrame:
+#     """Process the data from the Github API
+#
+#     Args:
+#         url (str): The URL where the data is located.
+#
+#     Returns:
+#         pd.DataFrame: Pandas DataFrame generated from the processed data
+#     """
+#     #url = URL
+#     data = get_data(url)
+#     csv_html = data['download_url']
+#     df = pd.read_csv(csv_html)
+#
+#     def get_year(string):
+#         return int(string.split('-')[0])
+#     def get_month(string):
+#         return int(string.split('-')[1])
+#
+#
+#     df['year']= df['month'].apply(get_year)
+#     df['only_month'] = df['month'].apply(get_month)
+#     return df
+#
+#
+# def summary_report(df: pd.DataFrame, stats: Union[List[str], None] = STATS) -> None:
+#     """Summary report generated from the DataFrame and list of stats
+#
+#     Will aggregate statistics for sum, mean, and max by default.
+#
+#     Args:
+#         df (pd.DataFrame): Pandas DataFrame of the Github API data
+#         stats (List[str], optional): List of summaries to aggregate. Defaults to STATS.
+#
+#     Returns:
+#         None (prints to standard output)
+#
+#         Example:
+#                     sum          mean        max
+#         year
+#         2013  484247.51  40353.959167   81777.35
+#         2014  470532.51  39211.042500   75972.56
+#         2015  608473.83  50706.152500   97237.42
+#         2016  733947.03  61162.252500  118447.83
+#     """
+#     result = df.groupby('year')['sales'].agg(stats)
+#     print(result)
+#
+# def yearly_report(df: pd.DataFrame, year: int) -> None:
+#     """Generate a sales report for the given year
+#
+#     Args:
+#         df (pd.DataFrame): Pandas DataFrame of the Github API data
+#         year (int): The year to generate the report for
+#
+#     Raises:
+#         ValueError: Error raised if the year requested is not in the data.
+#         Should be in the form of "The year YEAR is not included in the report!"
+#
+#     Returns:
+#         None (prints to standard output)
+#
+#         Example:
+#         2013
+#                   sales
+#         month
+#         1      14236.90
+#         2       4519.89
+#         3      55691.01
+#         4      28295.35
+#         5      23648.29
+#         6      34595.13
+#         7      33946.39
+#         8      27909.47
+#         9      81777.35
+#         10     31453.39
+#         11     78628.72
+#         12     69545.62
+#     """
+#     if year not in [2013,2014,2015,2016]:
+#         raise ValueError(f"The year {year} is not included in the report!")
+#
+#     result=df[df['year']==year].groupby('only_month')['sales'].sum()
+#     result.rename('month')
+#     print(" ")
+#     print(year)
+#     print("Sales")
+#     print(result)
+#
+# #uncomment the following for viewing/testing the reports/code
+# # if __name__ == "__main__":
+# #     data = process_data(URL)
+# #     summary_report(data)
+# #     for year in (data["month"].dt.year).unique():
+# #         yearly_report(data, year)
+# #
+# #         yearly_report(data, 2013)
+# #
+# #     yearly_report(data, 2020)
+#
+# import base64
+# import csv
+# import io
+# import json
+# import os
+# from pathlib import Path
+# from typing import Dict, List, Union
+#
+# import pandas as pd  # type: ignore
+# import requests
+#
+# URL: str = "https://bites-data.s3.us-east-2.amazonaws.com/MonthlySales.csv"
+# STATS: List[str] = ["sum", "mean", "max"]
+# TMP: Path = Path(os.getenv("TMP", "/tmp")) / "MonthlySales.csv"
+#
+#
+# def get_data(url: str) -> Dict[str, str]:
+#     """Get data from Github
+#
+#     Args:
+#         url (str): The URL where the data is located.
+#
+#     Returns:
+#         Dict[str, str]: The dictionary extracted from the data
+#     """
+#     if TMP.exists():
+#         data = json.loads(TMP.read_text())
+#     else:
+#         response = requests.get(url)
+#         response.raise_for_status()
+#         data = json.loads(response.text)
+#         with TMP.open("w") as tmp:
+#             json.dump(data, tmp)
+#     return data
+#
+#
+# def process_data(url: str) -> pd.DataFrame:
+#     """Process the data from the Github API
+#
+#     Args:
+#         url (str): The URL where the data is located.
+#
+#     Returns:
+#         pd.DataFrame: Pandas DataFrame generated from the processed data
+#     """
+#     data = get_data(url)
+#     bytes_data = base64.b64decode(data["content"])
+#     raw_data = csv.DictReader(io.StringIO(bytes_data.decode("utf-8")))
+#     df = pd.DataFrame([row for row in raw_data])
+#     df["month"] = pd.to_datetime(df["month"], format="%Y-%m-%d")
+#     df["sales"] = df["sales"].astype(float)
+#     return df
+#
+#
+# def summary_report(df: pd.DataFrame, stats: Union[List[str], None] = STATS) -> None:
+#     """Summary report generated from the DataFrame and list of stats
+#
+#     Will aggregate statistics for sum, mean, and max by default.
+#
+#     Args:
+#         df (pd.DataFrame): Pandas DataFrame of the Github API data
+#         stats (List[str], optional): List of summaries to aggregate. Defaults to STATS.
+#
+#     Returns:
+#         None (prints to standard output)
+#     """
+#     yearly_df = df.copy()
+#     yearly_df.columns = ["year", "sales"]
+#     print(yearly_df.groupby(yearly_df["year"].dt.year)["sales"].agg(stats))
+#
+#
+# def yearly_report(df: pd.DataFrame, year: int) -> None:
+#     """Generate a sales report for the given year
+#
+#     Args:
+#         df (pd.DataFrame): Pandas DataFrame of the Github API data
+#         year (int): The year to generate the report for
+#
+#     Raises:
+#         ValueError: Error raised if the year requested is not in the data.
+#         Should be in the form of "The year YEAR is not included in the report!"
+#     """
+#     yearly_df = df[df["month"].dt.year == year].copy()
+#     if yearly_df.empty:
+#         raise ValueError(f"The year {year} is not included in the report!")
+#
+#     yearly_df = yearly_df.set_index(yearly_df["month"].dt.month)
+#     yearly_df = yearly_df.drop(["month"], axis=1)
+#     print(f"\n{year}\n{yearly_df}")
+#
+#
+# # uncomment the following for viewing/testing the reports/code
 # if __name__ == "__main__":
 #     data = process_data(URL)
 #     summary_report(data)
 #     for year in (data["month"].dt.year).unique():
 #         yearly_report(data, year)
 #
-#         yearly_report(data, 2013)
-#
 #     yearly_report(data, 2020)
 
-import base64
-import csv
-import io
-import json
-import os
-from pathlib import Path
-from typing import Dict, List, Union
 
-import pandas as pd  # type: ignore
-import requests
+from collections import namedtuple, defaultdict
+from enum import Enum
+from typing import Sequence
 
-URL: str = "https://bites-data.s3.us-east-2.amazonaws.com/MonthlySales.csv"
-STATS: List[str] = ["sum", "mean", "max"]
-TMP: Path = Path(os.getenv("TMP", "/tmp")) / "MonthlySales.csv"
+Suit = Enum("Suit", list("SHDC"))
+Rank = Enum("Rank", list("AKQJT98765432"))
+Card = namedtuple("Card", ["suit", "rank"])
+
+HCP = {Rank.A: 4, Rank.K: 3, Rank.Q: 2, Rank.J: 1}
+SSP = {2: 1, 1: 2, 0: 3}  # cards in a suit -> short suit points
 
 
-def get_data(url: str) -> Dict[str, str]:
-    """Get data from Github
+class BridgeHand:
+    def __init__(self, cards: Sequence[Card]):
+        """
+        Process and store the sequence of Card objects passed in input.
+        Raise TypeError if not a sequence
+        Raise ValueError if any element of the sequence is not an instance
+        of Card, or if the number of elements is not 13
+        """
+        if not isinstance(cards, Sequence):
+            raise TypeError("Not a sequence")
 
-    Args:
-        url (str): The URL where the data is located.
+        if len(cards) != 13:
+            raise ValueError
 
-    Returns:
-        Dict[str, str]: The dictionary extracted from the data
-    """
-    if TMP.exists():
-        data = json.loads(TMP.read_text())
-    else:
-        response = requests.get(url)
-        response.raise_for_status()
-        data = json.loads(response.text)
-        with TMP.open("w") as tmp:
-            json.dump(data, tmp)
-    return data
+        self.suits = defaultdict(list)
+        for card in cards:
+            if type(card) != Card:
+                raise ValueError("Not a Card")
+            suit = card.suit.name
+            self.suits[suit].append(card.rank)
 
-
-def process_data(url: str) -> pd.DataFrame:
-    """Process the data from the Github API
-
-    Args:
-        url (str): The URL where the data is located.
-
-    Returns:
-        pd.DataFrame: Pandas DataFrame generated from the processed data
-    """
-    data = get_data(url)
-    bytes_data = base64.b64decode(data["content"])
-    raw_data = csv.DictReader(io.StringIO(bytes_data.decode("utf-8")))
-    df = pd.DataFrame([row for row in raw_data])
-    df["month"] = pd.to_datetime(df["month"], format="%Y-%m-%d")
-    df["sales"] = df["sales"].astype(float)
-    return df
+        # The idea is create a dictionary that maps an input character
+        # to an index #. And then use the sorted function to sort the list based
+        # on the index value
+        # dictionary is a mapping. so is function. dictionary is a mathematical function
 
 
-def summary_report(df: pd.DataFrame, stats: Union[List[str], None] = STATS) -> None:
-    """Summary report generated from the DataFrame and list of stats
+        # sort the cards in order
+        self.suit_order = sorted(Suit, key=lambda item: item.value)
+        self.rank_order = sorted(Rank, key=lambda item: item.value)
 
-    Will aggregate statistics for sum, mean, and max by default.
+        # create mapping for order
+        rank_order_dictionary = {val.name: i for i, val in enumerate(self.rank_order)}
 
-    Args:
-        df (pd.DataFrame): Pandas DataFrame of the Github API data
-        stats (List[str], optional): List of summaries to aggregate. Defaults to STATS.
+        # sort by ranks for each suit
+        self.sorted_suits = {}
+        for suit in self.suit_order:
+            suit_name = suit.name
+            sorted_cards = sorted(self.suits[suit_name],key=lambda item: rank_order_dictionary[item.name])
+            self.sorted_suits[suit_name]=sorted_cards
 
-    Returns:
-        None (prints to standard output)
-    """
-    yearly_df = df.copy()
-    yearly_df.columns = ["year", "sales"]
-    print(yearly_df.groupby(yearly_df["year"].dt.year)["sales"].agg(stats))
-
-
-def yearly_report(df: pd.DataFrame, year: int) -> None:
-    """Generate a sales report for the given year
-
-    Args:
-        df (pd.DataFrame): Pandas DataFrame of the Github API data
-        year (int): The year to generate the report for
-
-    Raises:
-        ValueError: Error raised if the year requested is not in the data.
-        Should be in the form of "The year YEAR is not included in the report!"
-    """
-    yearly_df = df[df["month"].dt.year == year].copy()
-    if yearly_df.empty:
-        raise ValueError(f"The year {year} is not included in the report!")
-
-    yearly_df = yearly_df.set_index(yearly_df["month"].dt.month)
-    yearly_df = yearly_df.drop(["month"], axis=1)
-    print(f"\n{year}\n{yearly_df}")
+    def __str__(self) -> str:
+        """
+        Return a string representing this hand, in the following format:
+        "S:AK3 H:T987 D:KJ98 C:QJ"
+        List the suits in SHDC order, and the cards within each suit in
+        AKQJT..2 order.
+        Separate the suit symbol from its cards with a colon, and
+        the suits with a single space.
+        Note that a "10" should be represented with a capital 'T'
+        """
+        suit_list = []
+        for s in self.suit_order:
+            rank_list = self.sorted_suits.get(s.name)
+            if rank_list:
+                rank_names =[rank.name for rank in rank_list]
+                suit_list.append(f"{s.name}:{''.join(rank_names)}")
+        output = ' '.join(suit_list)
+        return output
 
 
-# uncomment the following for viewing/testing the reports/code
-if __name__ == "__main__":
-    data = process_data(URL)
-    summary_report(data)
-    for year in (data["month"].dt.year).unique():
-        yearly_report(data, year)
+    @property
+    def hcp(self) -> int:
+        """ Return the number of high card points contained in this hand """
+        points_dict = {
+            'A':4,
+            'K':3,
+            'Q':2,
+            'J':1
+        }
+        pts = 0
+        for ranks in self.sorted_suits.values():
+            for rank in ranks:
+                pt = points_dict.get(rank.name)
+                if pt:
+                    pts += pt
+        return pts
 
-    yearly_report(data, 2020)
+
+
+    def count_cards_for_suit(self,card_count):
+        counts = 0
+        for ranks in self.sorted_suits.values():
+            if len(ranks) == card_count:
+                counts += 1
+        return counts
+
+    @property
+    def doubletons(self) -> int:
+        """ Return the number of doubletons contained in this hand """
+        return self.count_cards_for_suit(2)
+
+    @property
+    def singletons(self) -> int:
+        """ Return the number of singletons contained in this hand """
+        return self.count_cards_for_suit(1)
+
+    @property
+    def voids(self) -> int:
+        """ Return the number of voids (missing suits) contained in
+            this hand
+        """
+        return self.count_cards_for_suit(0)
+
+    @property
+    def ssp(self) -> int:
+        """ Return the number of short suit points in this hand.
+            Doubletons are worth one point, singletons two points,
+            voids 3 points
+        """
+        return self.doubletons + 2 * self.singletons + 3 * self.voids
+
+    @property
+    def total_points(self) -> int:
+        """ Return the total points (hcp and ssp) contained in this hand """
+        return self.hcp + self.ssp
+
+    @property
+    def ltc(self) -> int:
+        """ Return the losing trick count for this hand - see bite description
+            for the procedure
+        """
+        pts = 0
+        for ranks in self.sorted_suits.values():
+            top_3_ranks = ranks[:3]
+            top_3_names = [r.name for r in top_3_ranks]
+            if len(top_3_names) == 0:
+                continue
+            elif len(top_3_names) == 1:
+                if top_3_names[0] != 'A':
+                    pts += 1
+            elif len(top_3_names) == 2:
+                if top_3_names[0] == 'A' and top_3_names[1] == 'K':
+                    continue
+                elif top_3_names[0] == 'A' or top_3_names[0] == 'K':
+                    pts += 1
+                else:
+                    pts += 2
+            else:
+                if top_3_names[0] == 'A' and top_3_names[1] == 'K' and top_3_names[2] == 'Q':
+                    continue
+                elif top_3_names[0] == 'A' and top_3_names[1] == 'K':
+                    pts += 1
+                elif top_3_names[0] == 'A' and top_3_names[1] == 'Q':
+                    pts += 1
+                elif top_3_names[0] == 'K' and top_3_names[1] == 'Q':
+                    pts += 1
+                elif top_3_names[0] in ('A','K','Q'):
+                    pts += 2
+                else:
+                    pts += 3
+        return pts
+
+# Pybite solutions:
+
+from collections import namedtuple, defaultdict
+from enum import Enum
+from typing import Sequence
+
+Suit = Enum("Suit", list("SHDC"))
+Rank = Enum("Rank", list("AKQJT98765432"))
+Card = namedtuple("Card", ["suit", "rank"])
+
+HCP = {Rank.A: 4, Rank.K: 3, Rank.Q: 2, Rank.J: 1}
+SSP = {2: 1, 1: 2, 0: 3}  # cards in a suit -> short suit points
+
+
+class BridgeHand:
+    def __init__(self, cards: Sequence[Card]):
+        if not isinstance(cards, Sequence):
+            raise TypeError
+        if len(cards) != 13:
+            raise ValueError
+        self.cards = cards
+
+        # group by suit
+        self.suits = defaultdict(list)
+        for card in self.cards:
+            if not isinstance(card, Card):
+                raise ValueError
+            self.suits[card.suit].append(card.rank)
+
+        # sort each suit
+        for suit in self.suits.values():
+            suit.sort(key=lambda x: x.value)
+
+    def __str__(self) -> str:
+        out = ""
+        for suit in sorted(self.suits, key=lambda x: x.value):
+            out += f"{suit.name}:"
+            for rank in self.suits[suit]:
+                out += rank.name
+            out += " "
+        return out.strip()
+
+    @property
+    def hcp(self) -> int:
+        return sum(HCP[card.rank]
+                   for card in self.cards
+                   if card.rank in HCP)
+
+    @property
+    def doubletons(self) -> int:
+        return sum(len(cards) == 2
+                   for cards in self.suits.values())
+
+    @property
+    def singletons(self) -> int:
+        return sum(len(cards) == 1
+                   for cards in self.suits.values())
+
+    @property
+    def voids(self) -> int:
+        return 4 - len(self.suits)
+
+    @property
+    def ssp(self) -> int:
+        return (SSP[2] * self.doubletons + SSP[1] * self.singletons
+                + SSP[0] * self.voids)
+
+    @property
+    def total_points(self) -> int:
+        return self.hcp + self.ssp
+
+    @property
+    def ltc(self) -> int:
+        losers = 0
+        for cards in self.suits.values():
+            top_3 = cards[:3]
+            honours = 'AKQ'[:len(top_3)]
+            losers += sum(card.name not in honours
+                          for card in top_3)
+        return losers
