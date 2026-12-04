@@ -20960,249 +20960,512 @@
 #
 #     yearly_report(data, 2020)
 
+#
+# from collections import namedtuple, defaultdict
+# from enum import Enum
+# from typing import Sequence
+#
+# Suit = Enum("Suit", list("SHDC"))
+# Rank = Enum("Rank", list("AKQJT98765432"))
+# Card = namedtuple("Card", ["suit", "rank"])
+#
+# HCP = {Rank.A: 4, Rank.K: 3, Rank.Q: 2, Rank.J: 1}
+# SSP = {2: 1, 1: 2, 0: 3}  # cards in a suit -> short suit points
+#
+#
+# class BridgeHand:
+#     def __init__(self, cards: Sequence[Card]):
+#         """
+#         Process and store the sequence of Card objects passed in input.
+#         Raise TypeError if not a sequence
+#         Raise ValueError if any element of the sequence is not an instance
+#         of Card, or if the number of elements is not 13
+#         """
+#         if not isinstance(cards, Sequence):
+#             raise TypeError("Not a sequence")
+#
+#         if len(cards) != 13:
+#             raise ValueError
+#
+#         self.suits = defaultdict(list)
+#         for card in cards:
+#             if type(card) != Card:
+#                 raise ValueError("Not a Card")
+#             suit = card.suit.name
+#             self.suits[suit].append(card.rank)
+#
+#         # The idea is create a dictionary that maps an input character
+#         # to an index #. And then use the sorted function to sort the list based
+#         # on the index value
+#         # dictionary is a mapping. so is function. dictionary is a mathematical function
+#
+#
+#         # sort the cards in order
+#         self.suit_order = sorted(Suit, key=lambda item: item.value)
+#         self.rank_order = sorted(Rank, key=lambda item: item.value)
+#
+#         # create mapping for order
+#         rank_order_dictionary = {val.name: i for i, val in enumerate(self.rank_order)}
+#
+#         # sort by ranks for each suit
+#         self.sorted_suits = {}
+#         for suit in self.suit_order:
+#             suit_name = suit.name
+#             sorted_cards = sorted(self.suits[suit_name],key=lambda item: rank_order_dictionary[item.name])
+#             self.sorted_suits[suit_name]=sorted_cards
+#
+#     def __str__(self) -> str:
+#         """
+#         Return a string representing this hand, in the following format:
+#         "S:AK3 H:T987 D:KJ98 C:QJ"
+#         List the suits in SHDC order, and the cards within each suit in
+#         AKQJT..2 order.
+#         Separate the suit symbol from its cards with a colon, and
+#         the suits with a single space.
+#         Note that a "10" should be represented with a capital 'T'
+#         """
+#         suit_list = []
+#         for s in self.suit_order:
+#             rank_list = self.sorted_suits.get(s.name)
+#             if rank_list:
+#                 rank_names =[rank.name for rank in rank_list]
+#                 suit_list.append(f"{s.name}:{''.join(rank_names)}")
+#         output = ' '.join(suit_list)
+#         return output
+#
+#
+#     @property
+#     def hcp(self) -> int:
+#         """ Return the number of high card points contained in this hand """
+#         points_dict = {
+#             'A':4,
+#             'K':3,
+#             'Q':2,
+#             'J':1
+#         }
+#         pts = 0
+#         for ranks in self.sorted_suits.values():
+#             for rank in ranks:
+#                 pt = points_dict.get(rank.name)
+#                 if pt:
+#                     pts += pt
+#         return pts
+#
+#
+#
+#     def count_cards_for_suit(self,card_count):
+#         counts = 0
+#         for ranks in self.sorted_suits.values():
+#             if len(ranks) == card_count:
+#                 counts += 1
+#         return counts
+#
+#     @property
+#     def doubletons(self) -> int:
+#         """ Return the number of doubletons contained in this hand """
+#         return self.count_cards_for_suit(2)
+#
+#     @property
+#     def singletons(self) -> int:
+#         """ Return the number of singletons contained in this hand """
+#         return self.count_cards_for_suit(1)
+#
+#     @property
+#     def voids(self) -> int:
+#         """ Return the number of voids (missing suits) contained in
+#             this hand
+#         """
+#         return self.count_cards_for_suit(0)
+#
+#     @property
+#     def ssp(self) -> int:
+#         """ Return the number of short suit points in this hand.
+#             Doubletons are worth one point, singletons two points,
+#             voids 3 points
+#         """
+#         return self.doubletons + 2 * self.singletons + 3 * self.voids
+#
+#     @property
+#     def total_points(self) -> int:
+#         """ Return the total points (hcp and ssp) contained in this hand """
+#         return self.hcp + self.ssp
+#
+#     @property
+#     def ltc(self) -> int:
+#         """ Return the losing trick count for this hand - see bite description
+#             for the procedure
+#         """
+#         pts = 0
+#         for ranks in self.sorted_suits.values():
+#             top_3_ranks = ranks[:3]
+#             top_3_names = [r.name for r in top_3_ranks]
+#             if len(top_3_names) == 0:
+#                 continue
+#             elif len(top_3_names) == 1:
+#                 if top_3_names[0] != 'A':
+#                     pts += 1
+#             elif len(top_3_names) == 2:
+#                 if top_3_names[0] == 'A' and top_3_names[1] == 'K':
+#                     continue
+#                 elif top_3_names[0] == 'A' or top_3_names[0] == 'K':
+#                     pts += 1
+#                 else:
+#                     pts += 2
+#             else:
+#                 if top_3_names[0] == 'A' and top_3_names[1] == 'K' and top_3_names[2] == 'Q':
+#                     continue
+#                 elif top_3_names[0] == 'A' and top_3_names[1] == 'K':
+#                     pts += 1
+#                 elif top_3_names[0] == 'A' and top_3_names[1] == 'Q':
+#                     pts += 1
+#                 elif top_3_names[0] == 'K' and top_3_names[1] == 'Q':
+#                     pts += 1
+#                 elif top_3_names[0] in ('A','K','Q'):
+#                     pts += 2
+#                 else:
+#                     pts += 3
+#         return pts
+#
+# # Pybite solutions:
+#
+# from collections import namedtuple, defaultdict
+# from enum import Enum
+# from typing import Sequence
+#
+# Suit = Enum("Suit", list("SHDC"))
+# Rank = Enum("Rank", list("AKQJT98765432"))
+# Card = namedtuple("Card", ["suit", "rank"])
+#
+# HCP = {Rank.A: 4, Rank.K: 3, Rank.Q: 2, Rank.J: 1}
+# SSP = {2: 1, 1: 2, 0: 3}  # cards in a suit -> short suit points
+#
+#
+# class BridgeHand:
+#     def __init__(self, cards: Sequence[Card]):
+#         if not isinstance(cards, Sequence):
+#             raise TypeError
+#         if len(cards) != 13:
+#             raise ValueError
+#         self.cards = cards
+#
+#         # group by suit
+#         self.suits = defaultdict(list)
+#         for card in self.cards:
+#             if not isinstance(card, Card):
+#                 raise ValueError
+#             self.suits[card.suit].append(card.rank)
+#
+#         # sort each suit
+#         for suit in self.suits.values():
+#             suit.sort(key=lambda x: x.value)
+#
+#     def __str__(self) -> str:
+#         out = ""
+#         for suit in sorted(self.suits, key=lambda x: x.value):
+#             out += f"{suit.name}:"
+#             for rank in self.suits[suit]:
+#                 out += rank.name
+#             out += " "
+#         return out.strip()
+#
+#     @property
+#     def hcp(self) -> int:
+#         return sum(HCP[card.rank]
+#                    for card in self.cards
+#                    if card.rank in HCP)
+#
+#     @property
+#     def doubletons(self) -> int:
+#         return sum(len(cards) == 2
+#                    for cards in self.suits.values())
+#
+#     @property
+#     def singletons(self) -> int:
+#         return sum(len(cards) == 1
+#                    for cards in self.suits.values())
+#
+#     @property
+#     def voids(self) -> int:
+#         return 4 - len(self.suits)
+#
+#     @property
+#     def ssp(self) -> int:
+#         return (SSP[2] * self.doubletons + SSP[1] * self.singletons
+#                 + SSP[0] * self.voids)
+#
+#     @property
+#     def total_points(self) -> int:
+#         return self.hcp + self.ssp
+#
+#     @property
+#     def ltc(self) -> int:
+#         losers = 0
+#         for cards in self.suits.values():
+#             top_3 = cards[:3]
+#             honours = 'AKQ'[:len(top_3)]
+#             losers += sum(card.name not in honours
+#                           for card in top_3)
+#         return losers
+#
+#
+#
+# ###
+# from typing import Union, List
+#
+# # Grabbed matrix from from
+# # https://www.ncbi.nlm.nih.gov/Class/FieldGuide/BLOSUM62.txt
+# # Fixed width of 3
+# BLOSUM62 = """#  Matrix made by matblas from blosum62.iij
+# #  * column uses minimum score
+# #  BLOSUM Clustered Scoring Matrix in 1/2 Bit Units
+# #  Blocks Database = /data/blocks_5.0/blocks.dat
+# #  Cluster Percentage: >= 62
+# #  Entropy =   0.6979, Expected =  -0.5209
+#    A  R  N  D  C  Q  E  G  H  I  L  K  M  F  P  S  T  W  Y  V  B  Z  X  *
+# A  4 -1 -2 -2  0 -1 -1  0 -2 -1 -1 -1 -1 -2 -1  1  0 -3 -2  0 -2 -1  0 -4
+# R -1  5  0 -2 -3  1  0 -2  0 -3 -2  2 -1 -3 -2 -1 -1 -3 -2 -3 -1  0 -1 -4
+# N -2  0  6  1 -3  0  0  0  1 -3 -3  0 -2 -3 -2  1  0 -4 -2 -3  3  0 -1 -4
+# D -2 -2  1  6 -3  0  2 -1 -1 -3 -4 -1 -3 -3 -1  0 -1 -4 -3 -3  4  1 -1 -4
+# C  0 -3 -3 -3  9 -3 -4 -3 -3 -1 -1 -3 -1 -2 -3 -1 -1 -2 -2 -1 -3 -3 -2 -4
+# Q -1  1  0  0 -3  5  2 -2  0 -3 -2  1  0 -3 -1  0 -1 -2 -1 -2  0  3 -1 -4
+# E -1  0  0  2 -4  2  5 -2  0 -3 -3  1 -2 -3 -1  0 -1 -3 -2 -2  1  4 -1 -4
+# G  0 -2  0 -1 -3 -2 -2  6 -2 -4 -4 -2 -3 -3 -2  0 -2 -2 -3 -3 -1 -2 -1 -4
+# H -2  0  1 -1 -3  0  0 -2  8 -3 -3 -1 -2 -1 -2 -1 -2 -2  2 -3  0  0 -1 -4
+# I -1 -3 -3 -3 -1 -3 -3 -4 -3  4  2 -3  1  0 -3 -2 -1 -3 -1  3 -3 -3 -1 -4
+# L -1 -2 -3 -4 -1 -2 -3 -4 -3  2  4 -2  2  0 -3 -2 -1 -2 -1  1 -4 -3 -1 -4
+# K -1  2  0 -1 -3  1  1 -2 -1 -3 -2  5 -1 -3 -1  0 -1 -3 -2 -2  0  1 -1 -4
+# M -1 -1 -2 -3 -1  0 -2 -3 -2  1  2 -1  5  0 -2 -1 -1 -1 -1  1 -3 -1 -1 -4
+# F -2 -3 -3 -3 -2 -3 -3 -3 -1  0  0 -3  0  6 -4 -2 -2  1  3 -1 -3 -3 -1 -4
+# P -1 -2 -2 -1 -3 -1 -1 -2 -2 -3 -3 -1 -2 -4  7 -1 -1 -4 -3 -2 -2 -1 -2 -4
+# S  1 -1  1  0 -1  0  0  0 -1 -2 -2  0 -1 -2 -1  4  1 -3 -2 -2  0  0  0 -4
+# T  0 -1  0 -1 -1 -1 -1 -2 -2 -1 -1 -1 -1 -2 -1  1  5 -2 -2  0 -1 -1  0 -4
+# W -3 -3 -4 -4 -2 -2 -3 -2 -2 -3 -2 -3 -1  1 -4 -3 -2 11  2 -3 -4 -3 -2 -4
+# Y -2 -2 -2 -3 -2 -1 -2 -3  2 -1 -1 -2 -1  3 -3 -2 -2  2  7 -1 -3 -2 -1 -4
+# V  0 -3 -3 -3 -1 -2 -2 -3 -3  3  1 -2  1 -1 -2 -2  0 -3 -1  4 -3 -2 -1 -4
+# B -2 -1  3  4 -3  0  1 -1  0 -3 -4  0 -3 -3 -2  0 -1 -4 -3 -3  4  1 -1 -4
+# Z -1  0  0  1 -3  3  4 -2  0 -3 -3  1 -1 -3 -1  0 -1 -3 -2 -2  1  4 -1 -4
+# X  0 -1 -1 -1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -2  0  0 -2 -1 -1 -1 -1 -1 -4
+# * -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4  1 """
+#
+# # Ideas:
+# """
+# Need to work out how to calculate the similarity score
+# # Go through some examples
+#
+# # Step 1:
+# Parser for the matrices.
+#
+# """
+#
+#
+# # Write a test to see if we have parsed
+#
+# import pytest
+#
+#
+# def parse_scoring_matrix(matrix_str:str) -> dict:
+#     matrix_dict = {}
+#     for num, line in enumerate(matrix_str.split('\n')):
+#         if line.startswith("#"):
+#             continue
+#         elif line.startswith(' '):
+#             header = line
+#             header_fields = header.split()
+#         else:
+#             data_splits = line.split()
+#             row_base = data_splits[0]
+#             data_fields = data_splits[1:]
+#             for col_base, score in zip(header_fields, data_fields):
+#                 matrix_dict[row_base, col_base] = int(score)
+#     return matrix_dict
+#
+#
+#
+# @pytest.mark.parametrize(
+#     "matrix_str",
+#     [
+#         BLOSUM62,
+#     ],
+# )
+# def test_parse_scoring_matrix(matrix_str):
+#     assert isinstance(parse_scoring_matrix(matrix_str),dict)
+#
+#
+# class AminoAcidNotFoundError(Exception):
+#     pass
+#
+#
+# def get_matrix_score(matrix: dict, base1:str, base2:str )->int:
+#     try:
+#         score = matrix[base1,base2]
+#     except KeyError:
+#         message = f"Scoring matrix does not support scoring for: ('{base1}', '{base2}')"
+#         raise AminoAcidNotFoundError(message)
+#     return score
+#
+#
+# blosum_matrix = parse_scoring_matrix(BLOSUM62)
+#
+# #print(get_matrix_score(blosum_matrix, 'G','O'))
+#
+# @pytest.mark.parametrize(
+#     "matrix, base1, base2, expected",
+#     [
+#         (blosum_matrix,'A', 'A', 4),
+#         (blosum_matrix,'A', 'R', -1),
+#     ],
+# )
+# def test_get_matrix_score(matrix:dict, base1:str, base2:str, expected:int):
+#     assert get_matrix_score(matrix,base1,base2)==expected
+#
+#
+# def matrix_score(sequence1: str, sequence2: str, matrix_str: str = BLOSUM62) -> int:
+#     """
+#     Receives two proteins sequences and a matrix table
+#     Returns the score of two proteins according to the supplied matrix table
+#     """
+#     mat = parse_scoring_matrix(matrix_str)
+#     score = sum(  get_matrix_score(mat, b1, b2) for b1, b2 in zip(sequence1.upper(), sequence2.upper()))
+#     return score
+#
+# def closest_match(
+#     reference_sequence: str, query_sequences: List[str], matrix_str: str = BLOSUM62
+# ) -> Union[str, List, None]:
+#     """
+#     Receives a reference sequence, a list of query sequences and a matrix table
+#     Returns the closest matching sequence(s) or None
+#     """
+#     if not reference_sequence or not query_sequences:
+#         return None
+#     matching_scores = [matrix_score(reference_sequence,seq, matrix_str) for seq in query_sequences]
+#     max_score = max(matching_scores)
+#     max_seqs = [seq for seq in query_sequences if matrix_score(reference_sequence, seq, matrix_str) == max_score]
+#
+#     if len(max_seqs)>1:
+#         return max_seqs
+#     return max_seqs[0]
+#
+#
+# # Pybite solutions
+# from typing import Union, List
+#
+# # Grabbed matrix from from
+# # https://www.ncbi.nlm.nih.gov/Class/FieldGuide/BLOSUM62.txt
+# # Fixed width of 3
+# BLOSUM62 = """#  Matrix made by matblas from blosum62.iij
+# #  * column uses minimum score
+# #  BLOSUM Clustered Scoring Matrix in 1/2 Bit Units
+# #  Blocks Database = /data/blocks_5.0/blocks.dat
+# #  Cluster Percentage: >= 62
+# #  Entropy =   0.6979, Expected =  -0.5209
+#    A  R  N  D  C  Q  E  G  H  I  L  K  M  F  P  S  T  W  Y  V  B  Z  X  *
+# A  4 -1 -2 -2  0 -1 -1  0 -2 -1 -1 -1 -1 -2 -1  1  0 -3 -2  0 -2 -1  0 -4
+# R -1  5  0 -2 -3  1  0 -2  0 -3 -2  2 -1 -3 -2 -1 -1 -3 -2 -3 -1  0 -1 -4
+# N -2  0  6  1 -3  0  0  0  1 -3 -3  0 -2 -3 -2  1  0 -4 -2 -3  3  0 -1 -4
+# D -2 -2  1  6 -3  0  2 -1 -1 -3 -4 -1 -3 -3 -1  0 -1 -4 -3 -3  4  1 -1 -4
+# C  0 -3 -3 -3  9 -3 -4 -3 -3 -1 -1 -3 -1 -2 -3 -1 -1 -2 -2 -1 -3 -3 -2 -4
+# Q -1  1  0  0 -3  5  2 -2  0 -3 -2  1  0 -3 -1  0 -1 -2 -1 -2  0  3 -1 -4
+# E -1  0  0  2 -4  2  5 -2  0 -3 -3  1 -2 -3 -1  0 -1 -3 -2 -2  1  4 -1 -4
+# G  0 -2  0 -1 -3 -2 -2  6 -2 -4 -4 -2 -3 -3 -2  0 -2 -2 -3 -3 -1 -2 -1 -4
+# H -2  0  1 -1 -3  0  0 -2  8 -3 -3 -1 -2 -1 -2 -1 -2 -2  2 -3  0  0 -1 -4
+# I -1 -3 -3 -3 -1 -3 -3 -4 -3  4  2 -3  1  0 -3 -2 -1 -3 -1  3 -3 -3 -1 -4
+# L -1 -2 -3 -4 -1 -2 -3 -4 -3  2  4 -2  2  0 -3 -2 -1 -2 -1  1 -4 -3 -1 -4
+# K -1  2  0 -1 -3  1  1 -2 -1 -3 -2  5 -1 -3 -1  0 -1 -3 -2 -2  0  1 -1 -4
+# M -1 -1 -2 -3 -1  0 -2 -3 -2  1  2 -1  5  0 -2 -1 -1 -1 -1  1 -3 -1 -1 -4
+# F -2 -3 -3 -3 -2 -3 -3 -3 -1  0  0 -3  0  6 -4 -2 -2  1  3 -1 -3 -3 -1 -4
+# P -1 -2 -2 -1 -3 -1 -1 -2 -2 -3 -3 -1 -2 -4  7 -1 -1 -4 -3 -2 -2 -1 -2 -4
+# S  1 -1  1  0 -1  0  0  0 -1 -2 -2  0 -1 -2 -1  4  1 -3 -2 -2  0  0  0 -4
+# T  0 -1  0 -1 -1 -1 -1 -2 -2 -1 -1 -1 -1 -2 -1  1  5 -2 -2  0 -1 -1  0 -4
+# W -3 -3 -4 -4 -2 -2 -3 -2 -2 -3 -2 -3 -1  1 -4 -3 -2 11  2 -3 -4 -3 -2 -4
+# Y -2 -2 -2 -3 -2 -1 -2 -3  2 -1 -1 -2 -1  3 -3 -2 -2  2  7 -1 -3 -2 -1 -4
+# V  0 -3 -3 -3 -1 -2 -2 -3 -3  3  1 -2  1 -1 -2 -2  0 -3 -1  4 -3 -2 -1 -4
+# B -2 -1  3  4 -3  0  1 -1  0 -3 -4  0 -3 -3 -2  0 -1 -4 -3 -3  4  1 -1 -4
+# Z -1  0  0  1 -3  3  4 -2  0 -3 -3  1 -1 -3 -1  0 -1 -3 -2 -2  1  4 -1 -4
+# X  0 -1 -1 -1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -2  0  0 -2 -1 -1 -1 -1 -1 -4
+# * -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4  1 """
+#
+#
+# class AminoAcidNotFoundError(KeyError):
+#     """
+#     To deal with non amino acid characters
+#     """
+#
+#
+# def _get_matrix_tuple_dict(matrix_str: str) -> dict:
+#     """
+#     Receives a similarity matrix (e.g. PAM70 or BLOSUM62) as a string
+#     Returns a dict with tuples as keys
+#     """
+#     matrix_lines = [line.rstrip() for line in matrix_str.split("\n")
+#                     if line[0] != "#"]
+#     header = matrix_lines[0].split()
+#
+#     matrix = {}
+#     for row, line in enumerate(matrix_lines[1:]):  # skip header row
+#         elements = line.split()
+#         for col, element in enumerate(elements[1:]):  # skip col header
+#             matrix[(header[row], header[col])] = int(element)
+#
+#     return matrix
+#
+#
+# def matrix_score(sequence1: str, sequence2: str,
+#                  matrix_str: str = BLOSUM62) -> int:
+#     """
+#     Receives two proteins sequences and a matrix table
+#     Returns the score of two proteins according to the supplied matrix table
+#     """
+#     matrix = _get_matrix_tuple_dict(matrix_str)
+#     try:
+#         score = sum(
+#             [matrix[AA_tuple] for AA_tuple in
+#              zip(sequence1.upper(), sequence2.upper())]
+#         )
+#     except KeyError as err:
+#         raise AminoAcidNotFoundError(
+#             f"Scoring matrix does not support scoring for: {err}"
+#         )
+#
+#     return score
+#
+#
+# def closest_match(
+#     reference_seq: str, query_seq: List[str], matrix_str: str = BLOSUM62
+# ) -> Union[str, List, None]:
+#     """
+#     Receives a reference sequence, a list of query sequences and a matrix table
+#     Returns the closest matching sequence(s) or None
+#     """
+#
+#     if len(query_seq) > 0:
+#         # Calculate scores
+#         scores = []
+#         for seq in query_seq:
+#             score = matrix_score(reference_seq, seq, matrix_str)
+#             scores.append((score, seq))
+#
+#         scores_sorted = sorted(scores, reverse=True)
+#
+#         best_score, best_seq = scores_sorted[0]
+#         best_sequences = [best_seq]
+#
+#         # Check the next hits and add in if they are ties
+#         for score, seq in scores_sorted[1:]:
+#             if score < best_score:
+#                 break
+#             best_sequences.append(seq)
+#
+#         if len(best_sequences) == 1:
+#             # Returns single sequence string
+#             return best_sequences[0]
+#
+#         # Return list of ties
+#         return best_sequences
+#
+#     # No sequence supplied, so cannot choose best
+#     else:
+#         return None
 
-from collections import namedtuple, defaultdict
-from enum import Enum
-from typing import Sequence
-
-Suit = Enum("Suit", list("SHDC"))
-Rank = Enum("Rank", list("AKQJT98765432"))
-Card = namedtuple("Card", ["suit", "rank"])
-
-HCP = {Rank.A: 4, Rank.K: 3, Rank.Q: 2, Rank.J: 1}
-SSP = {2: 1, 1: 2, 0: 3}  # cards in a suit -> short suit points
-
-
-class BridgeHand:
-    def __init__(self, cards: Sequence[Card]):
-        """
-        Process and store the sequence of Card objects passed in input.
-        Raise TypeError if not a sequence
-        Raise ValueError if any element of the sequence is not an instance
-        of Card, or if the number of elements is not 13
-        """
-        if not isinstance(cards, Sequence):
-            raise TypeError("Not a sequence")
-
-        if len(cards) != 13:
-            raise ValueError
-
-        self.suits = defaultdict(list)
-        for card in cards:
-            if type(card) != Card:
-                raise ValueError("Not a Card")
-            suit = card.suit.name
-            self.suits[suit].append(card.rank)
-
-        # The idea is create a dictionary that maps an input character
-        # to an index #. And then use the sorted function to sort the list based
-        # on the index value
-        # dictionary is a mapping. so is function. dictionary is a mathematical function
-
-
-        # sort the cards in order
-        self.suit_order = sorted(Suit, key=lambda item: item.value)
-        self.rank_order = sorted(Rank, key=lambda item: item.value)
-
-        # create mapping for order
-        rank_order_dictionary = {val.name: i for i, val in enumerate(self.rank_order)}
-
-        # sort by ranks for each suit
-        self.sorted_suits = {}
-        for suit in self.suit_order:
-            suit_name = suit.name
-            sorted_cards = sorted(self.suits[suit_name],key=lambda item: rank_order_dictionary[item.name])
-            self.sorted_suits[suit_name]=sorted_cards
-
-    def __str__(self) -> str:
-        """
-        Return a string representing this hand, in the following format:
-        "S:AK3 H:T987 D:KJ98 C:QJ"
-        List the suits in SHDC order, and the cards within each suit in
-        AKQJT..2 order.
-        Separate the suit symbol from its cards with a colon, and
-        the suits with a single space.
-        Note that a "10" should be represented with a capital 'T'
-        """
-        suit_list = []
-        for s in self.suit_order:
-            rank_list = self.sorted_suits.get(s.name)
-            if rank_list:
-                rank_names =[rank.name for rank in rank_list]
-                suit_list.append(f"{s.name}:{''.join(rank_names)}")
-        output = ' '.join(suit_list)
-        return output
-
-
-    @property
-    def hcp(self) -> int:
-        """ Return the number of high card points contained in this hand """
-        points_dict = {
-            'A':4,
-            'K':3,
-            'Q':2,
-            'J':1
-        }
-        pts = 0
-        for ranks in self.sorted_suits.values():
-            for rank in ranks:
-                pt = points_dict.get(rank.name)
-                if pt:
-                    pts += pt
-        return pts
 
 
 
-    def count_cards_for_suit(self,card_count):
-        counts = 0
-        for ranks in self.sorted_suits.values():
-            if len(ranks) == card_count:
-                counts += 1
-        return counts
-
-    @property
-    def doubletons(self) -> int:
-        """ Return the number of doubletons contained in this hand """
-        return self.count_cards_for_suit(2)
-
-    @property
-    def singletons(self) -> int:
-        """ Return the number of singletons contained in this hand """
-        return self.count_cards_for_suit(1)
-
-    @property
-    def voids(self) -> int:
-        """ Return the number of voids (missing suits) contained in
-            this hand
-        """
-        return self.count_cards_for_suit(0)
-
-    @property
-    def ssp(self) -> int:
-        """ Return the number of short suit points in this hand.
-            Doubletons are worth one point, singletons two points,
-            voids 3 points
-        """
-        return self.doubletons + 2 * self.singletons + 3 * self.voids
-
-    @property
-    def total_points(self) -> int:
-        """ Return the total points (hcp and ssp) contained in this hand """
-        return self.hcp + self.ssp
-
-    @property
-    def ltc(self) -> int:
-        """ Return the losing trick count for this hand - see bite description
-            for the procedure
-        """
-        pts = 0
-        for ranks in self.sorted_suits.values():
-            top_3_ranks = ranks[:3]
-            top_3_names = [r.name for r in top_3_ranks]
-            if len(top_3_names) == 0:
-                continue
-            elif len(top_3_names) == 1:
-                if top_3_names[0] != 'A':
-                    pts += 1
-            elif len(top_3_names) == 2:
-                if top_3_names[0] == 'A' and top_3_names[1] == 'K':
-                    continue
-                elif top_3_names[0] == 'A' or top_3_names[0] == 'K':
-                    pts += 1
-                else:
-                    pts += 2
-            else:
-                if top_3_names[0] == 'A' and top_3_names[1] == 'K' and top_3_names[2] == 'Q':
-                    continue
-                elif top_3_names[0] == 'A' and top_3_names[1] == 'K':
-                    pts += 1
-                elif top_3_names[0] == 'A' and top_3_names[1] == 'Q':
-                    pts += 1
-                elif top_3_names[0] == 'K' and top_3_names[1] == 'Q':
-                    pts += 1
-                elif top_3_names[0] in ('A','K','Q'):
-                    pts += 2
-                else:
-                    pts += 3
-        return pts
-
-# Pybite solutions:
-
-from collections import namedtuple, defaultdict
-from enum import Enum
-from typing import Sequence
-
-Suit = Enum("Suit", list("SHDC"))
-Rank = Enum("Rank", list("AKQJT98765432"))
-Card = namedtuple("Card", ["suit", "rank"])
-
-HCP = {Rank.A: 4, Rank.K: 3, Rank.Q: 2, Rank.J: 1}
-SSP = {2: 1, 1: 2, 0: 3}  # cards in a suit -> short suit points
-
-
-class BridgeHand:
-    def __init__(self, cards: Sequence[Card]):
-        if not isinstance(cards, Sequence):
-            raise TypeError
-        if len(cards) != 13:
-            raise ValueError
-        self.cards = cards
-
-        # group by suit
-        self.suits = defaultdict(list)
-        for card in self.cards:
-            if not isinstance(card, Card):
-                raise ValueError
-            self.suits[card.suit].append(card.rank)
-
-        # sort each suit
-        for suit in self.suits.values():
-            suit.sort(key=lambda x: x.value)
-
-    def __str__(self) -> str:
-        out = ""
-        for suit in sorted(self.suits, key=lambda x: x.value):
-            out += f"{suit.name}:"
-            for rank in self.suits[suit]:
-                out += rank.name
-            out += " "
-        return out.strip()
-
-    @property
-    def hcp(self) -> int:
-        return sum(HCP[card.rank]
-                   for card in self.cards
-                   if card.rank in HCP)
-
-    @property
-    def doubletons(self) -> int:
-        return sum(len(cards) == 2
-                   for cards in self.suits.values())
-
-    @property
-    def singletons(self) -> int:
-        return sum(len(cards) == 1
-                   for cards in self.suits.values())
-
-    @property
-    def voids(self) -> int:
-        return 4 - len(self.suits)
-
-    @property
-    def ssp(self) -> int:
-        return (SSP[2] * self.doubletons + SSP[1] * self.singletons
-                + SSP[0] * self.voids)
-
-    @property
-    def total_points(self) -> int:
-        return self.hcp + self.ssp
-
-    @property
-    def ltc(self) -> int:
-        losers = 0
-        for cards in self.suits.values():
-            top_3 = cards[:3]
-            honours = 'AKQ'[:len(top_3)]
-            losers += sum(card.name not in honours
-                          for card in top_3)
-        return losers
