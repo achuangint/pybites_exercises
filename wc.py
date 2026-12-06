@@ -1,4 +1,4 @@
-from nltk.misc.wordfinder import step
+#from nltk.misc.wordfinder import step
 
 
 # from pathlib import Path
@@ -21468,9 +21468,6 @@ from nltk.misc.wordfinder import step
 #     else:
 #         return None
 
-def calculate_score(frames: str) -> int:
-    """Calculates a total 10-pin bowling score from a string of frame data."""
-    pass
 
 import pytest
 
@@ -21500,139 +21497,249 @@ def parse_bowling_score_str(scores_str:str)->list[tuple]:
 # def test_parse_bowling_score(score_str, expected):
 #     assert parse_bowling_score_str(score_str)==expected
 
-
-from dataclasses import dataclass, field
-
-@dataclass
-class BowlingScore:
-    score_str:str
-    frame_scores:list[tuple]=field(init=False)
-
-    def __post_init__(self):
-        self.frame_scores = parse_bowling_score_str(self.score_str)
-
-
-@pytest.mark.parametrize(
-    "score_str, score_list",
-    [
-        ('X X X X X X X X X XXX',
-         [('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '),
-          ('X', ' '), ('X', 'X', 'X')]),
-        ('1-1-1-1-1-1-1-1-1-1-',
-         [('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'),
-          ('1', '0'), ('1', '0')]),
-    ]
-)
-def test_BowlingScoreClass(score_str, score_list):
-    b =  BowlingScore(score_str)
-    assert b.frame_scores == score_list
-
-
-
-
-
 #
-#  scores =              [('--------------------', 0),
-#                         ('X X X X X X X X X XXX', 300),
-#                         ('1-1-1-1-1-1-1-1-1-1-', 10),
-#                         ('8/9-X X 6/4/X 8-X XXX', 194),
-# # 1   2   3   4   5   6   7   8   9   10
-# #'8/  9-  X   X   6/  4/  X   8-  X   XXX
-# # 19  9   26  20  14   20  18  8   30  30
-# # 28      42      26      26      60
-# # 70              52              60
-# # 122                             60
-# # 182
+# from dataclasses import dataclass, field
 #
-#                         ('169-X X 8-41X X 9-53', 140),
-#                         ('-7188/9-X X X X X XXX', 224),
-# """
-# 1   2   3   4   5   6   7   8   9   10
-# -7  18  8/  9-  X   X   X   X   X   XXX
-# 7   9   19  9  30  30  30  30  30  30
-# 16    28    180
-# 44 180
-# 224
+# @dataclass
+# class BowlingScore:
+#     score_str:str
+#     frame_scores:list[tuple]=field(init=False)
 #
-# """
-#
-#
-#                         ('36546/819/7--/717/3/-', 117),
-#                         ('X -/X 5-8/9-X 811-4/X', 137),
-#
-# """
-# 1 2    3   4   5   6   7  8   9    10
-# X    -/   X   5-  8/  9-  X    81  1-   4/X
-# 20   20   15  5   19  9   19   9   1     20
-# 60  28   28  21
-# 88  49
-# 137
-# """
-#
-# # convert score_str
-#
-#                         ('6271X 9-8/X X 35725/8', 140),
-#                         ('X 9/8/7/6/5/4/3/2/X1/', 165),
-#                         ('X 7/729/X X X 236/7/3', 168),
-#                         ('X X X X 9/X X 9/9/XXX', 247),
-#                         ('8/549-X X 5/53639/9/X', 149),
-#                         ('X 7/9-X -88/-6X X X81', 167),
-#                         ('X 9/5/72X X X 9-8/9/X', 187),
+#     def __post_init__(self):
+#         self.frame_scores = parse_bowling_score_str(self.score_str)
 #
 # #
-# #'X   9/  5/  72  X   X   X  9-  8/   9/X'
-# # 20  15  17   9  30  29  19  9  19   20
-# # 52           39     48      28      20
-# # 91                  76      20
-# # 91         96
-# # 187
+# # @pytest.mark.parametrize(
+# #     "score_str, score_list",
+# #     [
+# #         ('X X X X X X X X X XXX',
+# #          [('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '),
+# #           ('X', ' '), ('X', 'X', 'X')]),
+# #         ('1-1-1-1-1-1-1-1-1-1-',
+# #          [('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'),
+# #           ('1', '0'), ('1', '0')]),
+# #     ]
+# # )
+# # def test_BowlingScoreClass(score_str, score_list):
+# #     b =  BowlingScore(score_str)
+# #     assert b.frame_scores == score_list
 #
 #
-#                         ('X -/X X X X X X X XXX', 280),
-#                         ('X 1/X X X X X X X XXX', 280),
-#                         ('X 2/X X X X X X X XXX', 280),
-#                         ('X 3/X X X X X X X XXX', 280),
-#                         ('X 4/X X X X X X X XXX', 280),
-#                         ('X 5/X X X X X X X XXX', 280),
-#                         ('X 6/X X X X X X X XXX', 280),
-#                         ('X 7/X X X X X X X XXX', 280),
-#                         ('X 8/X X X X X X X XXX', 280),
-#                         ('X 9/X X X X X X X XXX', 280),
-#                         ('-/X X X X X X X X XX-', 280),
-#                         ('1/X X X X X X X X XX-', 280),
-#                         ('2/X X X X X X X X XX-', 280),
-#                         ('3/X X X X X X X X XX-', 280),
-#                         ('4/X X X X X X X X XX-', 280),
-#                         ('5/X X X X X X X X XX-', 280),
-#                         ('6/X X X X X X X X XX-', 280),
-#                         ('7/X X X X X X X X XX-', 280),
-#                         ('8/X X X X X X X X XX-', 280),
-#                         ('9/X X X X X X X X XX-', 280),
-#                         ('X X X X X X X X X X-/', 280),
-#                         ('X X X X X X X X X X18', 280),
-#                         ('X X X X X X X X X X26', 280),
-#                         ('X X X X X X X X X X34', 280),
-#                         ('X X X X X X X X X X42', 280),
-#                         ('X X X X X X X X X X5-', 280),
-#                         ('-/X X X X X X X X XX1', 281),
-#                         ('1/X X X X X X X X XX1', 281),
-#                         ('2/X X X X X X X X XX1', 281),
-#                         ('3/X X X X X X X X XX1', 281),
-#                         ('4/X X X X X X X X XX1', 281),
-#                         ('5/X X X X X X X X XX1', 281),
-#                         ('6/X X X X X X X X XX1', 281),
-#                         ('7/X X X X X X X X XX1', 281),
-#                         ('8/X X X X X X X X XX1', 281),
-#                         ('9/X X X X X X X X XX1', 281),
-#                         ('X X X X X X X X X X1/', 281),
-#                         ('X X X X X X X X X X27', 281),
-#                         ('X X X X X X X X X X35', 281),
-#                         ('X X X X X X X X X X43', 281),
-#                         ('X X X X X X X X X X51', 281),
-#                         ('X X X X X X X X X 54', 263),
-#                         ('X X X X X X X X 1/54', 245),
-#                         ('X X X X X X X X -/54', 244),
-#                         ('X X X X X X X X 54X54', 252),]
+# # write a function that would calculate the score of the next roll
+# def get_next_roll_score(current_node:int, frame_scores:list[tuple]):
+#     # node index starts with 0
+#     # current_node =5
+#     # frame_scores =      [('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'), ('1', '0'),
+#     #        ('1', '0'), ('1', '0')]
+#     next_tuple = frame_scores[current_node + 1]
+#     if next_tuple[0] == 'X':
+#         return 10
+#     return int(next_tuple[0])
 #
-#  for score in scores:
-#      print(len(score[0]))
+#
+# # write test for it
+# @pytest.mark.parametrize(
+#     "current_node,score_str,expected_score",
+#     [
+#         (1, 'X X X X X X X X X XXX', 10 ),
+#         (8, 'X X X X X X X X X XXX', 10 ),
+#         (4, '8/9-X X 6/4/X 8-X XXX', 4),
+#         (1, 'X -/X 5-8/9-X 811-4/X', 10 ),
+#         (8, 'X 7/9-X -88/-6X X 681', 6 ),
+#     ]
+# )
+# def test_get_next_roll_score(current_node:int, score_str:str, expected_score ):
+#     b = BowlingScore(score_str)
+#     assert get_next_roll_score(current_node, b.frame_scores) == expected_score
+#
+#
+# # write a function to get the next 2 rolls.
+#
+#
+# # write a function that would calculate the score of the next roll
+# def get_next_2_roll_score(current_node:int, frame_scores:list[tuple]):
+#     #node index starts with 0
+#     # current_node =5
+#     # frame_scores =    [('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '), ('X', ' '),
+#     #        ('X', ' '), ('X', 'X', 'X')]
+#     next_tuple = frame_scores[current_node + 1]
+#     if current_node <= 7:
+#         if next_tuple[0] == 'X':
+#             return 10 + get_next_roll_score((current_node + 1), frame_scores)
+#         elif '/' in next_tuple:
+#             return 10
+#         return int(next_tuple[0])+int(next_tuple[1])
+#     elif current_node == 8:
+#         if next_tuple[0]=='X' and next_tuple[1]=='X':
+#             return 20
+#         elif next_tuple[0]=='X':
+#             return 10 + int(next_tuple[1])
+#         elif next_tuple[1]=='/':
+#             return 10
+#         else:
+#             return int(next_tuple[0]) + int(next_tuple[1])
+#     else:
+#         raise ValueError("Node index too big!")
+# # write test for it
+# @pytest.mark.parametrize(
+#     "current_node,score_str,expected_score",
+#     [
+#         (2, 'X X X X X X X X X XXX', 20 ),
+#         (7, 'X X X X X X X X X XXX', 20 ),
+#         (3, '8/9-X X 6/4/X 8-X XXX', 10),
+#         (2, 'X -/X 5-8/9-X 811-4/X', 5 ),
+#         (7, 'X 7/9-X -88/-6X X 62', 16 ),
+#         (8, 'X 7/9-X -88/-6X X 6/1', 10),
+#         (8, 'X 7/9-X -88/-6X X X81', 18),
+#         (8, 'X 7/9-X -88/-6X X 26', 8),
+#
+#     ]
+# )
+# def test_get_next_2_roll_score(current_node:int, score_str:str, expected_score ):
+#     b = BowlingScore(score_str)
+#     assert get_next_2_roll_score(current_node, b.frame_scores) == expected_score
+#
+#
+# # write a function that would calculate the score of the next roll
+# def calculate_reg_frame_score(current_node:int, frame_scores:list[tuple]):
+#     #node index starts with 0
+#     # tup = ('X', ' '),
+#     tup = frame_scores[current_node]
+#     if 'X' in tup:
+#         return 10 + get_next_2_roll_score(current_node,frame_scores)
+#     elif '/' in tup:
+#         return 10 + get_next_roll_score(current_node, frame_scores)
+#     else:
+#         return int(tup[0]) + int(tup[1])
+#
+#
+# # write test for it
+# @pytest.mark.parametrize(
+#     "current_node,score_str,expected_score",
+#     [
+#         (2, 'X X X X X X X X X XXX', 30 ),
+#         (7, 'X X X X X X X X X XXX', 30 ),
+#         (0, '8/9-X X 6/4/X 8-X XXX', 19),
+#         (1, 'X -/X 5-8/9-X 811-4/X', 20 ),
+#         (2, 'X 7/9-X -88/-6X X 62', 9 ),
+#         (3, 'X 7/9-X -88/-6X X 6/1', 18),
+#         (8, 'X 7/9-X -88/-6X X X81', 28),
+#         (8, 'X 7/9-X -88/-6X X 26', 18),
+#     ]
+# )
+# def test_cal_reg_score(current_node:int, score_str:str, expected_score ):
+#     b = BowlingScore(score_str)
+#     assert calculate_reg_frame_score(current_node, b.frame_scores) == expected_score
+#
+#
+# # one more function on last frame score:
+#
+# # write a function that would calculate the score of the next roll
+# def calculate_last_frame_score(tup):
+#     if len(tup)==2:
+#        return int(tup[0]) + int(tup[1])
+#
+#     if tup == ('X','X','X'):
+#         return 30
+#     elif tup[0] == 'X' and tup[1] == 'X' :
+#         return 20 + int(tup[2])
+#     elif tup[0] == 'X' and  '/' in tup:
+#         return 20
+#     elif tup[0] == 'X':
+#         return 10 + int(tup[1]) + int(tup[2])
+#     elif tup[1] == '/' and tup[2] == 'X':
+#         return 20
+#     elif tup[1] == '/':
+#         return 10 + int(tup[2])
+#     else:
+#         raise ValueError("Unknown val")
+#
+#
+# # write test for it
+# @pytest.mark.parametrize(
+#     "score_str,expected_score",
+#     [
+#         ('X X X X X X X X X XXX', 30 ),
+#         ('X -/X 5-8/9-X 811-4/X', 20 ),
+#         ('X 7/9-X -88/-6X X 62', 8 ),
+#         ('X 7/9-X -88/-6X X 6/1', 11),
+#         ('X 7/9-X -88/-6X X X81', 19),
+#         ('X 7/9-X -88/-6X X 26', 8),
+#     ]
+# )
+# def test_cal_last_frame_score(score_str:str, expected_score ):
+#     b = BowlingScore(score_str)
+#     assert calculate_last_frame_score(b.frame_scores[9]) == expected_score
+#
+# def calculate_score(frames: str) -> int:
+#     """Calculates a total 10-pin bowling score from a string of frame data."""
+#     #frames =  'X 9/8/7/6/5/4/3/2/X1/'
+#     b = BowlingScore(frames)
+#     scores = [calculate_reg_frame_score(i,b.frame_scores) for i in range(9)]
+#     final_score = sum(scores) + calculate_last_frame_score(b.frame_scores[9])
+#     #print(final_score)
+#     return final_score
+#
+# Pybite solution:
+def calculate_score(frames: str) -> int:
+    """Calculates a total 10-pin bowling score from a string of frame data."""
+    throws, pins = [], []
+    last = 0
+
+    for ball in (frame for frame in frames if frame.strip()):
+        throws.append(ball)
+        # convert ball into numeric value for scoring
+        if ball == '-':
+            pins.append(last := 0)
+        elif ball == 'X':
+            pins.append(10)
+        elif ball == '/':
+            pins.append(10 - last)
+        else:
+            pins.append(last := int(ball))
+
+    total, frame_no = 0, 0.0
+    for i in range(len(pins)):
+        total += pins[i]
+        frame_no += 1.0 if pins[i] == 10 else 0.5
+        if throws[i] == 'X':  # add bonus for strikes
+            total += pins[i + 1] + pins[i + 2]
+            if frame_no >= 10.0:  # if tenth frame stop
+                break
+        elif throws[i] == '/':  # add bonus for spares
+            total += pins[i + 1]
+            if frame_no >= 10.0:  # if tenth frame stop
+                break
+
+    return total
+
+# Much simpler solution!!!!
+# The idea is to do it to 2 steps:
+# first transform frames to throws
+# sum the throws
+
+def calculate_score(frames: str) -> int:
+    """Calculates a total 10-pin bowling score from a string of frame data."""
+    throw = []
+    for frame in frames:
+        if frame == "X":
+            throw.append(10)
+        elif frame in "123456789":
+            throw.append(int(frame))
+        elif frame == "-":
+            throw.append(0)
+        elif frame == "/":
+            throw.append(10 - throw[-1])
+    tot = 0
+    for round in range(10):
+        score = throw.pop(0)
+        if score == 10:  # Strike
+            tot = tot + 10 + throw[0] + throw[1]
+            continue
+        score += throw.pop(0)
+        if score == 10:  # Spare
+            tot = tot + 10 + throw[0]
+        else:
+            tot += score
+
+    return tot
