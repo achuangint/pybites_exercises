@@ -21468,20 +21468,20 @@
 #     else:
 #         return None
 
-
-import pytest
-
-# write a function to put a string into a list of tuples
-
-# write a test for this function
-
-def parse_bowling_score_str(scores_str:str)->list[tuple]:
-    new_str = scores_str.replace("-",'0')
-    results = [tuple(new_str[i:i+2]) for i in range(0, len(new_str), 2) ]
-    if len(results[-1])==1:
-        results[-2]= results[-2] + results[-1]
-        results.pop()
-    return results
+#
+# import pytest
+#
+# # write a function to put a string into a list of tuples
+#
+# # write a test for this function
+#
+# def parse_bowling_score_str(scores_str:str)->list[tuple]:
+#     new_str = scores_str.replace("-",'0')
+#     results = [tuple(new_str[i:i+2]) for i in range(0, len(new_str), 2) ]
+#     if len(results[-1])==1:
+#         results[-2]= results[-2] + results[-1]
+#         results.pop()
+#     return results
 
 #
 #
@@ -21681,65 +21681,123 @@ def parse_bowling_score_str(scores_str:str)->list[tuple]:
 #     return final_score
 #
 # Pybite solution:
-def calculate_score(frames: str) -> int:
-    """Calculates a total 10-pin bowling score from a string of frame data."""
-    throws, pins = [], []
-    last = 0
+# def calculate_score(frames: str) -> int:
+#     """Calculates a total 10-pin bowling score from a string of frame data."""
+#     throws, pins = [], []
+#     last = 0
+#
+#     for ball in (frame for frame in frames if frame.strip()):
+#         throws.append(ball)
+#         # convert ball into numeric value for scoring
+#         if ball == '-':
+#             pins.append(last := 0)
+#         elif ball == 'X':
+#             pins.append(10)
+#         elif ball == '/':
+#             pins.append(10 - last)
+#         else:
+#             pins.append(last := int(ball))
+#
+#     total, frame_no = 0, 0.0
+#     for i in range(len(pins)):
+#         total += pins[i]
+#         frame_no += 1.0 if pins[i] == 10 else 0.5
+#         if throws[i] == 'X':  # add bonus for strikes
+#             total += pins[i + 1] + pins[i + 2]
+#             if frame_no >= 10.0:  # if tenth frame stop
+#                 break
+#         elif throws[i] == '/':  # add bonus for spares
+#             total += pins[i + 1]
+#             if frame_no >= 10.0:  # if tenth frame stop
+#                 break
+#
+#     return total
+#
+# # Much simpler solution!!!!
+# # The idea is to do it to 2 steps:
+# # first transform frames to throws
+# # sum the throws
+#
+# def calculate_score(frames: str) -> int:
+#     """Calculates a total 10-pin bowling score from a string of frame data."""
+#     throw = []
+#     for frame in frames:
+#         if frame == "X":
+#             throw.append(10)
+#         elif frame in "123456789":
+#             throw.append(int(frame))
+#         elif frame == "-":
+#             throw.append(0)
+#         elif frame == "/":
+#             throw.append(10 - throw[-1])
+#     tot = 0
+#     for round in range(10):
+#         score = throw.pop(0)
+#         if score == 10:  # Strike
+#             tot = tot + 10 + throw[0] + throw[1]
+#             continue
+#         score += throw.pop(0)
+#         if score == 10:  # Spare
+#             tot = tot + 10 + throw[0]
+#         else:
+#             tot += score
+#
+#     return tot
 
-    for ball in (frame for frame in frames if frame.strip()):
-        throws.append(ball)
-        # convert ball into numeric value for scoring
-        if ball == '-':
-            pins.append(last := 0)
-        elif ball == 'X':
-            pins.append(10)
-        elif ball == '/':
-            pins.append(10 - last)
+from typing import Dict, Any
+
+
+def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
+    my_copy = {}
+    for key, val in data.items():
+        if type(key)==str:
+            new_key = key.replace('@','')
         else:
-            pins.append(last := int(ball))
-
-    total, frame_no = 0, 0.0
-    for i in range(len(pins)):
-        total += pins[i]
-        frame_no += 1.0 if pins[i] == 10 else 0.5
-        if throws[i] == 'X':  # add bonus for strikes
-            total += pins[i + 1] + pins[i + 2]
-            if frame_no >= 10.0:  # if tenth frame stop
-                break
-        elif throws[i] == '/':  # add bonus for spares
-            total += pins[i + 1]
-            if frame_no >= 10.0:  # if tenth frame stop
-                break
-
-    return total
-
-# Much simpler solution!!!!
-# The idea is to do it to 2 steps:
-# first transform frames to throws
-# sum the throws
-
-def calculate_score(frames: str) -> int:
-    """Calculates a total 10-pin bowling score from a string of frame data."""
-    throw = []
-    for frame in frames:
-        if frame == "X":
-            throw.append(10)
-        elif frame in "123456789":
-            throw.append(int(frame))
-        elif frame == "-":
-            throw.append(0)
-        elif frame == "/":
-            throw.append(10 - throw[-1])
-    tot = 0
-    for round in range(10):
-        score = throw.pop(0)
-        if score == 10:  # Strike
-            tot = tot + 10 + throw[0] + throw[1]
-            continue
-        score += throw.pop(0)
-        if score == 10:  # Spare
-            tot = tot + 10 + throw[0]
+            new_key = key
+        if type(val)==list:
+            new_list = []
+            for element in val:
+                new_element = rename_keys(element)
+                new_list.append(new_element)
+            my_copy[new_key] = new_list
+        elif type(val)==dict:
+            my_copy[new_key] = rename_keys(val)
         else:
-            tot += score
+            my_copy[new_key] = val
+    return my_copy
 
-    return tot
+## pybite solution
+from copy import deepcopy
+from typing import Dict, Any
+
+
+def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
+
+    def _renamer(data):
+        for key, value in list(data.items()):
+            data[key.lstrip('@') if isinstance(key, str) else key] = data.pop(key)
+            if isinstance(value, dict):
+                _renamer(value)
+            if isinstance(value, list):
+                [_renamer(v) for v in value]
+
+    new_data = deepcopy(data)
+    _renamer(new_data)
+    return new_data
+
+# Another pybite solution:
+
+def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
+    res = dict()
+
+    for k,v in data.items():
+        if isinstance(k, str) and k.startswith('@'):
+            k = k[1:]
+        if isinstance(v, dict):
+            v = rename_keys(v)
+        elif isinstance(v, list):
+            lst = [rename_keys(d) for d in v]
+            v = lst
+        res[k] = v
+    return res
+
