@@ -18896,99 +18896,174 @@
 #                          ])
 # def test_calculate_score(test_input, expected):
 #     assert calculate_score(test_input) == expected
+#
+# from datetime import datetime
+# import pytest
+#
+# from wc import rename_keys
+#
+#
+# def fb(value):
+#     return str(value)
+#
+#
+# @pytest.mark.parametrize('test_input, expected', [
+#                         ({}, {}),
+#                         ({'user_name': 'jdoe'}, {'user_name': 'jdoe'}),
+#                         ({'@user_name': 'jdoe'}, {'user_name': 'jdoe'}),
+#                         ({'@user_name': 'jdoe', 1: 'one', 2: 'two', '@three': 3},
+#                          {'user_name': 'jdoe', 1: 'one', 2: 'two', 'three': 3},),
+#                         ({(True, False): '@Fizz@', (False, True): '@Buzz@', (True, True): '@FizzBizz@', (False, False): fb},
+#                          {(True, False): '@Fizz@', (False, True): '@Buzz@', (True, True): '@FizzBizz@', (False, False): fb}),
+#                         ({'@pii': {'name': {'@first_name': 'Jane', '@last_name': 'Doe'},
+#                                    '@address': [{'@city': 'London'}, {'city': 'Moscow'}],
+#                                    '@id': 12345,
+#                                    '@email': 'jane@example.com'}},
+#                          {'pii': {'name': {'first_name': 'Jane', 'last_name': 'Doe'},
+#                                   'address': [{'city': 'London'}, {'city': 'Moscow'}],
+#                                   'id': 12345,
+#                                   'email': 'jane@example.com'}}),
+#                         ({'@contentUrl': 'contentUrl',
+#                          '@createdAt': datetime.strptime('2020-06-11T09:08:13Z', '%Y-%m-%dT%H:%M:%SZ'),
+#                           '@defaultViewId': 'defaultViewId',
+#                           '@encryptExtracts': False,
+#                           '@id': 'id',
+#                           '@name': 'Login',
+#                           '@showTabs': True,
+#                           '@size': 1,
+#                           '@updatedAt': datetime.strptime('2020-07-20T06:41:34Z', '%Y-%m-%dT%H:%M:%SZ'),
+#                           '@webpageUrl': 'webpageUrl',
+#                           'dataAccelerationConfig': {'@accelerationEnabled': False},
+#                           'owner': {'@id': 'id', '@name': 'name'},
+#                           'project': {'@id': 'id', '@name': 'name'},
+#                           'tags': {'tag': {'@label': 'label'}},
+#                           'views': {'view': [{'@contentUrl': 'contentUrl',
+#                                              '@createdAt': '2020-06-11T09:08:13Z',
+#                                               '@id': 'id',
+#                                               '@name': 'name',
+#                                               '@updatedAt': '2020-07-20T06:41:34Z',
+#                                               '@viewUrlName': 'Sheet1',
+#                                               'tags': {'tag': {'@label': 'label'}}},
+#                                              {'@contentUrl': 'contentUrl',
+#                                               '@createdAt': '2020-06-11T09:08:13Z',
+#                                               '@id': 'id',
+#                                               '@name': 'name',
+#                                               '@updatedAt': 'updatedAt',
+#                                               '@viewUrlName': 'viewUrlName',
+#                                               'tags': {'tag': {'@label': 'label'}}}]}},
+#                          {'contentUrl': 'contentUrl',
+#                           'createdAt': datetime(2020, 6, 11, 9, 8, 13),
+#                           'dataAccelerationConfig': {'accelerationEnabled': False},
+#                           'defaultViewId': 'defaultViewId',
+#                           'encryptExtracts': False,
+#                           'id': 'id',
+#                           'name': 'Login',
+#                           'owner': {'id': 'id', 'name': 'name'},
+#                           'project': {'id': 'id', 'name': 'name'},
+#                           'showTabs': True,
+#                           'size': 1,
+#                           'tags': {'tag': {'label': 'label'}},
+#                           'updatedAt': datetime(2020, 7, 20, 6, 41, 34),
+#                           'views': {'view': [{'contentUrl': 'contentUrl',
+#                                               'createdAt': '2020-06-11T09:08:13Z',
+#                                               'id': 'id',
+#                                               'name': 'name',
+#                                               'tags': {'tag': {'label': 'label'}},
+#                                               'updatedAt': '2020-07-20T06:41:34Z',
+#                                               'viewUrlName': 'Sheet1'},
+#                                              {'contentUrl': 'contentUrl',
+#                                               'createdAt': '2020-06-11T09:08:13Z',
+#                                               'id': 'id',
+#                                               'name': 'name',
+#                                               'tags': {'tag': {'label': 'label'}},
+#                                               'updatedAt': 'updatedAt',
+#                                               'viewUrlName': 'viewUrlName'}]},
+#                           'webpageUrl': 'webpageUrl'})
+# ])
+# def test_rename_keys(test_input, expected):
+#     snapshot_before = repr(test_input)
+#     renamed = rename_keys(test_input)
+#     snapshot_after = repr(test_input)
+#
+#     assert renamed == expected
+#
+#     # make sure we're returning a new dict and the original dict was not modified in place
+#     assert test_input is not renamed
+#     assert snapshot_before == snapshot_after if '@' in snapshot_before else True
 
-from datetime import datetime
 import pytest
 
-from wc import rename_keys
+import wc
+from wc import four_day_weekends
 
 
-def fb(value):
-    return str(value)
+def test_four_day_weekends_default(capfd):
+    four_day_weekends()
+    output = capfd.readouterr()[0].splitlines()
+    assert len(output) == 23
+    assert "18 Four-Day Weekends" in output[0]
+    assert "(25 days)" in output[2]
+    assert "(11 days)" in output[3]
+    assert "*" in output[10]
+    assert output[-2] == "2020-12-11 - 2020-12-14"
 
 
-@pytest.mark.parametrize('test_input, expected', [
-                        ({}, {}),
-                        ({'user_name': 'jdoe'}, {'user_name': 'jdoe'}),
-                        ({'@user_name': 'jdoe'}, {'user_name': 'jdoe'}),
-                        ({'@user_name': 'jdoe', 1: 'one', 2: 'two', '@three': 3},
-                         {'user_name': 'jdoe', 1: 'one', 2: 'two', 'three': 3},),
-                        ({(True, False): '@Fizz@', (False, True): '@Buzz@', (True, True): '@FizzBizz@', (False, False): fb},
-                         {(True, False): '@Fizz@', (False, True): '@Buzz@', (True, True): '@FizzBizz@', (False, False): fb}),
-                        ({'@pii': {'name': {'@first_name': 'Jane', '@last_name': 'Doe'},
-                                   '@address': [{'@city': 'London'}, {'city': 'Moscow'}],
-                                   '@id': 12345,
-                                   '@email': 'jane@example.com'}},
-                         {'pii': {'name': {'first_name': 'Jane', 'last_name': 'Doe'},
-                                  'address': [{'city': 'London'}, {'city': 'Moscow'}],
-                                  'id': 12345,
-                                  'email': 'jane@example.com'}}),
-                        ({'@contentUrl': 'contentUrl',
-                         '@createdAt': datetime.strptime('2020-06-11T09:08:13Z', '%Y-%m-%dT%H:%M:%SZ'),
-                          '@defaultViewId': 'defaultViewId',
-                          '@encryptExtracts': False,
-                          '@id': 'id',
-                          '@name': 'Login',
-                          '@showTabs': True,
-                          '@size': 1,
-                          '@updatedAt': datetime.strptime('2020-07-20T06:41:34Z', '%Y-%m-%dT%H:%M:%SZ'),
-                          '@webpageUrl': 'webpageUrl',
-                          'dataAccelerationConfig': {'@accelerationEnabled': False},
-                          'owner': {'@id': 'id', '@name': 'name'},
-                          'project': {'@id': 'id', '@name': 'name'},
-                          'tags': {'tag': {'@label': 'label'}},
-                          'views': {'view': [{'@contentUrl': 'contentUrl',
-                                             '@createdAt': '2020-06-11T09:08:13Z',
-                                              '@id': 'id',
-                                              '@name': 'name',
-                                              '@updatedAt': '2020-07-20T06:41:34Z',
-                                              '@viewUrlName': 'Sheet1',
-                                              'tags': {'tag': {'@label': 'label'}}},
-                                             {'@contentUrl': 'contentUrl',
-                                              '@createdAt': '2020-06-11T09:08:13Z',
-                                              '@id': 'id',
-                                              '@name': 'name',
-                                              '@updatedAt': 'updatedAt',
-                                              '@viewUrlName': 'viewUrlName',
-                                              'tags': {'tag': {'@label': 'label'}}}]}},
-                         {'contentUrl': 'contentUrl',
-                          'createdAt': datetime(2020, 6, 11, 9, 8, 13),
-                          'dataAccelerationConfig': {'accelerationEnabled': False},
-                          'defaultViewId': 'defaultViewId',
-                          'encryptExtracts': False,
-                          'id': 'id',
-                          'name': 'Login',
-                          'owner': {'id': 'id', 'name': 'name'},
-                          'project': {'id': 'id', 'name': 'name'},
-                          'showTabs': True,
-                          'size': 1,
-                          'tags': {'tag': {'label': 'label'}},
-                          'updatedAt': datetime(2020, 7, 20, 6, 41, 34),
-                          'views': {'view': [{'contentUrl': 'contentUrl',
-                                              'createdAt': '2020-06-11T09:08:13Z',
-                                              'id': 'id',
-                                              'name': 'name',
-                                              'tags': {'tag': {'label': 'label'}},
-                                              'updatedAt': '2020-07-20T06:41:34Z',
-                                              'viewUrlName': 'Sheet1'},
-                                             {'contentUrl': 'contentUrl',
-                                              'createdAt': '2020-06-11T09:08:13Z',
-                                              'id': 'id',
-                                              'name': 'name',
-                                              'tags': {'tag': {'label': 'label'}},
-                                              'updatedAt': 'updatedAt',
-                                              'viewUrlName': 'viewUrlName'}]},
-                          'webpageUrl': 'webpageUrl'})
-])
-def test_rename_keys(test_input, expected):
-    snapshot_before = repr(test_input)
-    renamed = rename_keys(test_input)
-    snapshot_after = repr(test_input)
-
-    assert renamed == expected
-
-    # make sure we're returning a new dict and the original dict was not modified in place
-    assert test_input is not renamed
-    assert snapshot_before == snapshot_after if '@' in snapshot_before else True
+def test_four_day_weekends_workdays(capfd):
+    four_day_weekends(show_workdays=True)
+    output = capfd.readouterr()[0].splitlines()
+    assert len(output) == 26
+    assert "Remaining Work Days: 200 (25 days)" in output[0]
+    assert output[-1] == "2020-12-31"
 
 
+def test_four_day_weekends_invalid_call():
+    with pytest.raises(ValueError) as e:
+        four_day_weekends(True)
+    assert str(e.value) == wc.ERROR_MSG
+
+
+def test_four_day_weekends_invalid_call_custom_error_message():
+    new_msg = "You're calling it wrong dude!"
+    wc.ERROR_MSG = new_msg
+    with pytest.raises(ValueError) as e:
+        four_day_weekends(True)
+    assert str(e.value) == new_msg
+
+
+def test_four_day_weekends_october(capfd):
+    four_day_weekends(start_month=10)
+    output = capfd.readouterr()[0].splitlines()
+    assert len(output) == 16
+    assert "(3 days)" in output[3]
+    assert output[10] == "2020-11-13 - 2020-11-16"
+
+
+def test_four_day_weekends_october_work_days(capfd):
+    four_day_weekends(start_month=10, show_workdays=True)
+    output = capfd.readouterr()[0].splitlines()
+    assert len(output) == 16
+    assert "(15 days)" in output[0]
+    assert output[3] == "2020-10-09"
+
+
+def test_four_day_weekends_less_pto(capfd):
+    four_day_weekends(start_month=10, paid_time_off=120)
+    output = capfd.readouterr()[0].splitlines()
+    assert len(output) == 16
+    assert "11" in output[0]
+    assert "120" in output[2]
+    assert "-56" in output[3]
+    assert "*" in output[8]
+
+
+def test_four_day_weekends_no_event_horizon(capfd):
+    four_day_weekends(start_month=10, paid_time_off=284)
+    output = capfd.readouterr()[0].splitlines()
+    for line in output:
+        assert "*" not in line
+
+
+def test_four_day_weekends_pto_160(capfd):
+    four_day_weekends(paid_time_off=160)
+    output = capfd.readouterr()[0].splitlines()
+    assert "*" in output[13]

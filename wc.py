@@ -21743,61 +21743,384 @@
 #             tot += score
 #
 #     return tot
+#
+# from typing import Dict, Any
+# def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
+#     my_copy = {}
+#     for key, val in data.items():
+#         if type(key)==str:
+#             new_key = key.replace('@','')
+#         else:
+#             new_key = key
+#         if type(val)==list:
+#             new_list = []
+#             for element in val:
+#                 new_element = rename_keys(element)
+#                 new_list.append(new_element)
+#             my_copy[new_key] = new_list
+#         elif type(val)==dict:
+#             my_copy[new_key] = rename_keys(val)
+#         else:
+#             my_copy[new_key] = val
+#     return my_copy
+#
+# ## pybite solution
+# from copy import deepcopy
+# from typing import Dict, Any
+#
+#
+# def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
+#
+#     def _renamer(data):
+#         for key, value in list(data.items()):
+#             data[key.lstrip('@') if isinstance(key, str) else key] = data.pop(key)
+#             if isinstance(value, dict):
+#                 _renamer(value)
+#             if isinstance(value, list):
+#                 [_renamer(v) for v in value]
+#
+#     new_data = deepcopy(data)
+#     _renamer(new_data)
+#     return new_data
+#
+# # Another pybite solution:
+#
+# def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
+#     res = dict()
+#
+#     for k,v in data.items():
+#         if isinstance(k, str) and k.startswith('@'):
+#             k = k[1:]
+#         if isinstance(v, dict):
+#             v = rename_keys(v)
+#         elif isinstance(v, list):
+#             lst = [rename_keys(d) for d in v]
+#             v = lst
+#         res[k] = v
+#     return res
 
-from typing import Dict, Any
+import calendar
+from datetime import date, timedelta
+import math
+
+ERROR_MSG = (
+    "Unambiguous value passed, please specify either start_month or show_workdays"
+)
+FEDERAL_HOLIDAYS = (
+    date(2020, 9, 7),
+    date(2020, 10, 12),
+    date(2020, 11, 11),
+    date(2020, 11, 26),
+    date(2020, 12, 25),
+)
+FEDERAL_HOLIDAYS_SET = set(FEDERAL_HOLIDAYS)
+WFH = (calendar.TUESDAY, calendar.WEDNESDAY)
+WEEKENDS = (calendar.SATURDAY, calendar.SUNDAY)
+AT_HOME = WFH + WEEKENDS
+
+CAL = calendar.Calendar()
+
+def days_of_a_year(year:int, start_month:int):
+    return [(date(yr, mon, day), calendar.Day(wkday))
+            for month in range(start_month, 13)
+            for yr, mon, day, wkday in CAL.itermonthdays4(year, month)
+            # Filter out padding days from Dec 2025, Jan 2027, or adjacent months
+            if yr == year and mon == month]
+
+def is_federal_holiday(day:date):
+    return day in FEDERAL_HOLIDAYS
 
 
-def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
-    my_copy = {}
-    for key, val in data.items():
-        if type(key)==str:
-            new_key = key.replace('@','')
-        else:
-            new_key = key
-        if type(val)==list:
-            new_list = []
-            for element in val:
-                new_element = rename_keys(element)
-                new_list.append(new_element)
-            my_copy[new_key] = new_list
-        elif type(val)==dict:
-            my_copy[new_key] = rename_keys(val)
-        else:
-            my_copy[new_key] = val
-    return my_copy
+def friday_in_holiday_range(i, days):
+    dates = [d[0] for d in days[i:i+4]]
+    return not FEDERAL_HOLIDAYS_SET.isdisjoint(dates)
 
-## pybite solution
-from copy import deepcopy
-from typing import Dict, Any
+def monday_in_holiday_range(i, days):
+    dates = [d[0] for d in days[i-3:i+1]]
+    return not FEDERAL_HOLIDAYS_SET.isdisjoint(dates)
 
 
-def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
+def print_work_day(work_day_list):
+    num_days = len(work_day_list)
+    print(f"Remaining Work Days: {num_days*8} ({num_days} days)")
+    for day in work_day_list:
+        print(f"{day[0].strftime("%Y-%m-%d")}")
 
-    def _renamer(data):
-        for key, value in list(data.items()):
-            data[key.lstrip('@') if isinstance(key, str) else key] = data.pop(key)
-            if isinstance(value, dict):
-                _renamer(value)
-            if isinstance(value, list):
-                [_renamer(v) for v in value]
+def print_weekend_report(four_day_wkend_list, paid_time_off,):
+    num_wks = len(four_day_wkend_list)
+    pto_balance = paid_time_off - (16 * num_wks)
+    pto_days = round(paid_time_off / 8)
+    pto_short_days = round(-1 * pto_balance / 8)
+    print(f"{num_wks} Four-Day Weekends")
+    print("========================")
+    print(f"PTO: {paid_time_off} ({pto_days} days)")
+    print(f"BALANCE: {round(pto_balance)} ({abs(pto_short_days)} days)\n")
 
-    new_data = deepcopy(data)
-    _renamer(new_data)
-    return new_data
+    break_even_week = math.floor(pto_short_days / 2) + 1
 
-# Another pybite solution:
+    for i, w in enumerate(four_day_wkend_list, start=1):
+        paid_time_off -= 16
+        friday: date = w
+        monday: date = friday + timedelta(days=3)
+        output = f"{friday.strftime("%Y-%m-%d")} - {monday.strftime("%Y-%m-%d")}"
+        if i== break_even_week:
+            output += " *"
+        print(output)
 
-def rename_keys(data: Dict[Any, Any]) -> Dict[Any, Any]:
-    res = dict()
 
-    for k,v in data.items():
-        if isinstance(k, str) and k.startswith('@'):
-            k = k[1:]
-        if isinstance(v, dict):
-            v = rename_keys(v)
-        elif isinstance(v, list):
-            lst = [rename_keys(d) for d in v]
-            v = lst
-        res[k] = v
-    return res
+def four_day_weekends(
+    *args, start_month: int = 8,
+    paid_time_off: int = 200,
+    year: int = 2020,
+    show_workdays: bool = False
+    ) -> None:
+    if args :
+        raise ValueError(ERROR_MSG)
 
+    days = list(days_of_a_year(year=year, start_month=start_month))
+    workdays =[]
+    weekends=[]
+
+    for i, day in enumerate(days):
+        date_obj = day[0]
+        day_of_week = day[1]
+
+        if day_of_week == calendar.MONDAY:
+            dates = [d[0] for d in days[i - 3:i + 1]]
+            if len(dates) < 4:
+                workdays.append(day)
+
+            if monday_in_holiday_range(i, days) and not is_federal_holiday(date_obj):
+                workdays.append(day)
+
+        if day_of_week == calendar.THURSDAY:
+            if not is_federal_holiday(date_obj):
+                workdays.append(day)
+
+        if day_of_week == calendar.FRIDAY:
+            if not friday_in_holiday_range(i,days):
+                weekends.append(day)
+
+            if friday_in_holiday_range(i,days) and not is_federal_holiday(date_obj):
+                workdays.append(day)
+
+
+    weekend_list = [w[0] for w in weekends]
+    if show_workdays:
+        print_work_day(workdays)
+    else:
+        print_weekend_report(weekend_list, paid_time_off)
+
+
+if __name__ == "__main__":
+    four_day_weekends(paid_time_off=160)
+    #four_day_weekends(paid_time_off=160)
+    #four_day_weekends(show_workdays=True)
+
+# pybite solution:
+import calendar
+from dataclasses import dataclass
+from datetime import date
+from math import ceil
+from typing import Iterable, List, Optional
+
+ERROR_MSG = (
+    "Unambiguous value passed, please specify either start_month or show_workdays"
+)
+FEDERAL_HOLIDAYS = (
+    date(2020, 9, 7),
+    date(2020, 10, 12),
+    date(2020, 11, 11),
+    date(2020, 11, 26),
+    date(2020, 12, 25),
+)
+WFH = (calendar.TUESDAY, calendar.WEDNESDAY)
+WEEKENDS = (calendar.SATURDAY, calendar.SUNDAY)
+AT_HOME = WFH + WEEKENDS
+
+
+@dataclass
+class PTO:
+    start_month: int
+    pto: int
+    year: int = date.today().year
+    home: Iterable[int] = AT_HOME
+    holidays: Iterable[date] = FEDERAL_HOLIDAYS
+
+    def __post_init__(self) -> None:
+        """Initialiazes necessary variables"""
+        self.long_weekends: List[List[Optional[date]]] = []
+        self.work_days: List[date] = []
+        self.cal = calendar.Calendar()
+        self.overage: int = 0
+
+        self._calculate_days_()
+
+    def __str__(self) -> str:
+        """Generates the report
+
+        Returns:
+            str: Returns a report that indicates the number of four day weekeds left,
+            your current paid time off days and your ending balance if you were to take
+            every four day weekend off until the end of the year.
+        """
+        title = f"{self.count} Four-Day Weekends"
+        desc = f"{title:^24}\n"
+        desc += f"{'=' * 24}\n"
+        desc += f"    PTO: {self.pto} ({self.days(self.pto)} days)\n"
+        desc += f"BALANCE: {self.balance} ({self.days(self.balance)} days)\n\n"
+        for i, weekend in enumerate(self.long_weekends, 1):
+            start, end = weekend
+            marker = ""
+            if self.event_horizon is not None:
+                if i == self.event_horizon:
+                    marker = " *"
+            desc += f"{start} - {end}{marker}\n"
+        return desc.rstrip()
+
+    def _calculate_days_(self) -> None:
+        """Determines four day weekends
+
+        It ignores weekends, holidays, and any days designated as work from home days.
+        """
+        weekend_start = False
+        weekend: List[Optional[date]] = [None, None]
+
+        for month in range(self.start_month, 13):
+            for day in self.cal.itermonthdates(self.year, month):
+                if day.month == month:
+                    day_of_week = calendar.weekday(day.year, day.month, day.day)
+                    if day not in self.holidays and day_of_week not in self.home:
+                        if day_of_week == calendar.FRIDAY:
+                            weekend_start = True
+                            weekend[0] = day
+                        elif day_of_week == calendar.MONDAY and weekend[0] is not None:
+                            weekend_start = False
+                            weekend[1] = day
+                        else:
+                            self.work_days.append(day)
+
+                        if all(weekend):
+                            self.long_weekends.append(weekend)
+                            weekend = [None, None]
+                    else:
+                        if day_of_week == calendar.MONDAY:
+                            if weekend_start and weekend[0] is not None:
+                                self.work_days.append(weekend[0])
+                                weekend = [None, None]
+                                weekend_start = False
+
+    @property
+    def count(self) -> int:
+        """Calculates the number of four day weekends left until the end of the year
+
+        Returns:
+            int: Number of four day weekends left
+        """
+        return len(self.long_weekends)
+
+    @property
+    def balance(self) -> int:
+        """Calculates the amount of PTO hours left
+
+        This balance is what you would have left if you were to take every single four
+        day weekend left until the end of the year.
+
+        Returns:
+            int: PTO hours left
+        """
+        return self.pto - (self.count * 16)
+
+    @property
+    def event_horizon(self) -> Optional[int]:
+        """Calculates the number of weeks left before starting to lose days
+
+        Returns:
+            int: Number of weeks left
+        """
+        odd = False
+        if self.balance < 0:
+            days = self.days(self.balance)
+            if self.pto % 2 != 0:
+                odd = True
+            else:
+                days += 1
+            self.overage = ceil(days / 2)
+            return self.overage - 1 if odd else self.overage
+        return None
+
+    @property
+    def wd_count(self) -> int:
+        """Calculates the number of working days left until end of year
+
+        Returns:
+            int: Number of work days left
+        """
+        return len(self.work_days)
+
+    @staticmethod
+    def days(hours: int) -> int:
+        """Converts hours into days
+
+        Args:
+            hours (int): Hours to convert to days
+
+        Returns:
+            int: Number of days where 8 hours is 1 day
+        """
+        return int(abs(hours) / 8)
+
+    @staticmethod
+    def hours(days: int) -> int:
+        """Converts days into hours
+
+        Args:
+            days (int): Days to convert into hours
+
+        Returns:
+            int: Number of hours where 1 day is 8 hours
+        """
+        return days * 8
+
+
+def four_day_weekends(
+    *args,
+    start_month: int = 8,
+    paid_time_off: int = 200,
+    year: int = 2020,
+    show_workdays: bool = False,
+) -> None:
+    """Generates four day weekend report
+
+    The four day weekeds are calculated from the start_month through the end of the year
+    along with the number of work days for the same time period. The reports takes into
+    account any holidays that might fall within that time period and days designated as
+    working from home (WFH).
+
+    If show_workdays is set to True, a report with the work days is generated instead of
+    the four day weekend dates.
+
+    Args:
+        start_month (int, optional): Month to start. Defaults to 8.
+        paid_time_off (int, optional): Paid vacation days
+        year (int, optional): Year to calculate, defaults to current year
+        show_workdays (bool, optional): Enables work day report. Defaults to False.
+
+    Raises:
+        ValueError: ERROR_MSG
+    """
+    if args:
+        raise ValueError(ERROR_MSG)
+
+    p = PTO(start_month, paid_time_off, year)
+
+    if show_workdays:
+        print(f"Remaining Work Days: {p.hours(p.wd_count)} ({p.wd_count} days)")
+        for wd in p.work_days:
+            print(wd)
+    else:
+        print(p)
+
+
+if __name__ == "__main__":
+    four_day_weekends()
